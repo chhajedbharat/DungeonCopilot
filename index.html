@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dungeon & Copilot - Learning Quest</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 0;
+            text-align: center;
+        }
+
+        .title-logo {
+            max-width: 100%;
+            width: 100%;
+            height: auto;
+            margin: 0;
+            display: block;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+            padding: 15px 30px 30px;
+        }
+
+        .stage-navigation {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fa;
+            padding: 15px;
+            border-bottom: 3px solid #dee2e6;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stage-btn {
+            padding: 10px 20px;
+            border: 2px solid #6c757d;
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .stage-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .stage-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .stage-btn.completed {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .stage {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .stage.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stage-title {
+            font-size: 2em;
+            color: #2a5298;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .quest-image {
+            width: 100%;
+            max-width: 700px;
+            margin: 20px auto;
+            display: block;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .quest-image.placeholder {
+            height: 400px;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            color: #6c757d;
+            border: 3px dashed #dee2e6;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .quest-description {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #495057;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745 0%, #20c997 100%);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .completion-message {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .completion-message h2 {
+            font-size: 2.5em;
+            color: #28a745;
+            margin-bottom: 20px;
+        }
+
+        .completion-message p {
+            font-size: 1.3em;
+            color: #495057;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .stage-btn {
+                padding: 8px 15px;
+                font-size: 0.8em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .btn {
+                padding: 12px 30px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="img/titlelogo.png" alt="Dungeon & Copilot" class="title-logo">
+            <p>Embark on an Epic Learning Journey</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%;">
+                <span id="progressText">0%</span>
+            </div>
+        </div>
+
+        <div class="stage-navigation" id="stageNavigation">
+            <!-- Stage buttons will be generated here -->
+        </div>
+
+        <div class="content" id="content">
+            <!-- Stage 0: Introduction -->
+            <div class="stage active" data-stage="0">
+                <h2 class="stage-title">🏰 Stage 0: The Beginning of Your Journey</h2>
+                <img src="img/intro.png" alt="Design Your Own Restaurant" class="quest-image">
+                <div class="quest-description">
+                    <p><strong>Welcome to the world of Dungeon & Copilot!</strong></p>
+                    <p>From now on, you will play with the cute catpilot. AI has become more powerful with GPT-5. Carry out various quests. Please enjoy playing this game by sharing various experiences and opinions with your colleagues.</p>
+                    <p><strong>Your Mission:</strong> Navigate through six quests step by step with the cute catpilot to design your own restaurant.</p>
+                    <p>From exploring market trends to analyzing data and creative planning—a hamburger, board-game-like journey awaits.</p>
+                    <p>Are you ready? Let the adventure begin!</p>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="nextStage()">Begin Adventure →</button>
+                </div>
+            </div>
+
+            <!-- Stage 1 -->
+            <div class="stage" data-stage="1">
+                <h2 class="stage-title">🔍 Stage 1: Let's find out the trends!</h2>
+                <div class="quest-description">
+                    <p>What's popular these days? In this quest, we will look at the trends in the restaurant industry.</p>
+                </div>
+                <img src="img/quest1.png" alt="Quest 1" class="quest-image">
+                <div class="quest-description">
+                    <ol style="margin-top: 20px; margin-left: 20px; line-height: 2;">
+                        <li>Click <a href="https://on365.cloud.microsoft.com/" target="_blank" style="color: #667eea; font-weight: bold;">https://on365.cloud.microsoft.com/</a> to log in to Copilot Chat</li>
+                        <li>Before entering the prompt, click the three-line icon. Please download the "2024 7 Issues in the Food and Restaurant Industry.pdf" and "2025 7 Issues in the Food and Restaurant Industry.pdf" files</li>
+                        <li>When requesting an answer based on a document, you can specify the file by selecting Upload file in the Copilot Chat prompt input window. Select the downloaded files from step 2</li>
+                        <img src="img/stage1-img1.png" alt="Copilot Chat Upload" class="quest-image" style="margin: 20px auto;">
+                        <li>Enter the sample prompt below. Modify the parts wrapped in [brackets] to your liking. (Please remove the brackets)</li>
+                        <li>[Result] Try to change the content creatively and regenerate it until you like it</li>
+                    </ol>
+                </div>
+                <div class="quest-description" style="background: #e3f2fd; border-left: 4px solid #2196F3; margin-top: 20px;">
+                    <p style="font-weight: bold; margin-bottom: 10px;">► Understanding the Material</p>
+                    <p>I found a report document on the restaurant industry. Understand the content of this report and derive insights.</p>
+                    <p style="margin-top: 10px; font-weight: bold;">[Sample Prompt]</p>
+                    <ul style="margin-top: 10px; margin-left: 20px; line-height: 1.8;">
+                        <li>Compare the "2024 [7 Issues in Food and Restaurant Industry]" with "2025 [7 Issues in Food and Restaurant Industry]" and briefly summarize the major changes</li>
+                        <li>Among the 7 issues between the above years, analyze the differences by classifying each issue even if they are in common areas</li>
+                        <li>For both 2024 and 2025, please organize the reasons for modern people's dining in [cafeteria style] [single-person tendency], and within [social relationships]</li>
+                    </ul>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="previousStage()">← Back</button>
+                    <button class="btn btn-primary" onclick="tryQuest(1)">Try Quest</button>
+                    <button class="btn btn-success" onclick="completeStage(1)">Complete Stage</button>
+                </div>
+            </div>
+
+            <!-- Stage 2 -->
+            <div class="stage" data-stage="2">
+                <h2 class="stage-title">📊 Stage 2: Use Latest Info to Find Trends</h2>
+                <img src="img/quest2.png" alt="Use Latest Info to Find Trends" class="quest-image">
+                <div class="quest-description">
+                    <p><strong>Your Quest:</strong></p>
+                    <p>Dive deeper into data analysis! Use the latest information to identify meaningful trends and patterns.</p>
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Analyze market data with AI</li>
+                        <li>Find patterns in customer behavior</li>
+                        <li>Generate insights from trends</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><em>Use CATPILOT's data analysis powers to uncover hidden insights!</em></p>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="previousStage()">← Back</button>
+                    <button class="btn btn-primary" onclick="tryQuest(2)">Try Quest</button>
+                    <button class="btn btn-success" onclick="completeStage(2)">Complete Stage</button>
+                </div>
+            </div>
+
+            <!-- Stage 3 -->
+            <div class="stage" data-stage="3">
+                <h2 class="stage-title">🐍 Stage 3: Gain Data Insights</h2>
+                <img src="img/quest3.png" alt="Gain Data Insights with Python" class="quest-image">
+                <div class="quest-description">
+                    <p><strong>Your Quest:</strong></p>
+                    <p>Level up your data skills! Use Python to gain deeper insights and unlock the power of data-driven decision making.</p>
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Learn Python basics for data analysis</li>
+                        <li>Process and visualize data</li>
+                        <li>Extract meaningful insights</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><em>CATPILOT will guide you through practical Python exercises!</em></p>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="previousStage()">← Back</button>
+                    <button class="btn btn-primary" onclick="tryQuest(3)">Try Quest</button>
+                    <button class="btn btn-success" onclick="completeStage(3)">Complete Stage</button>
+                </div>
+            </div>
+
+            <!-- Stage 4 -->
+            <div class="stage" data-stage="4">
+                <h2 class="stage-title">💡 Stage 4: Store Brainstorming</h2>
+                <img src="img/quest4.png" alt="Store Brainstorming" class="quest-image">
+                <div class="quest-description">
+                    <p><strong>Your Quest:</strong></p>
+                    <p>Time to get creative! Brainstorm ideas for your unique restaurant concept using all the insights you've gathered.</p>
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Generate creative restaurant concepts</li>
+                        <li>Combine data insights with creativity</li>
+                        <li>Develop your unique value proposition</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><em>Work with CATPILOT to brainstorm amazing ideas!</em></p>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="previousStage()">← Back</button>
+                    <button class="btn btn-primary" onclick="tryQuest(4)">Try Quest</button>
+                    <button class="btn btn-success" onclick="completeStage(4)">Complete Stage</button>
+                </div>
+            </div>
+
+            <!-- Stage 5 -->
+            <div class="stage" data-stage="5">
+                <h2 class="stage-title">📝 Stage 5: Mini Brand Plan Done</h2>
+                <img src="img/quest5.png" alt="Mini Brand Plan" class="quest-image">
+                <div class="quest-description">
+                    <p><strong>Your Quest:</strong></p>
+                    <p>Put it all together! Create your mini brand plan and document your restaurant concept professionally.</p>
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Develop your brand identity</li>
+                        <li>Create a comprehensive plan</li>
+                        <li>Document your strategy</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><em>CATPILOT helps you organize everything into a solid plan!</em></p>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="previousStage()">← Back</button>
+                    <button class="btn btn-primary" onclick="tryQuest(5)">Try Quest</button>
+                    <button class="btn btn-success" onclick="completeStage(5)">Complete Stage</button>
+                </div>
+            </div>
+
+            <!-- Stage 6 -->
+            <div class="stage" data-stage="6">
+                <h2 class="stage-title">👨‍🍳 Stage 6: Finished!</h2>
+                <img src="img/quest6.png" alt="Finished!" class="quest-image">
+                <div class="quest-description">
+                    <p><strong>Your Quest:</strong></p>
+                    <p>The final step! Complete your restaurant design and prepare to launch your amazing concept to the world!</p>
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Finalize all details</li>
+                        <li>Review your complete plan</li>
+                        <li>Celebrate your achievement!</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><em>Congratulations! You and CATPILOT have designed an amazing restaurant!</em></p>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="previousStage()">← Back</button>
+                    <button class="btn btn-primary" onclick="tryQuest(6)">Try Quest</button>
+                    <button class="btn btn-success" onclick="completeStage(6)">Complete Stage</button>
+                </div>
+            </div>
+
+            <!-- Stage 7: Completion -->
+            <div class="stage" data-stage="7">
+                <div class="completion-message">
+                    <h2>🏆 Quest Complete! 🏆</h2>
+                    <img src="img/complete.png" alt="Celebration" class="quest-image" style="margin: 30px auto; max-width: 500px;">
+                    <p>Congratulations, brave adventurer!</p>
+                    <p>You have completed all stages of the Dungeon & Copilot learning journey.</p>
+                    <p style="margin-top: 20px; font-size: 1.2em;">From data analysis to creative planning! You enjoyed practical exercises with the cute CATPILOT in quiz format using Copilot Chat easily!</p>
+                    <p style="margin-top: 20px; font-size: 1.3em;">You are now a <strong>Master Restaurant Designer</strong>! 🎉</p>
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="previousStage()">← Back</button>
+                        <button class="btn btn-primary" onclick="restartJourney()">Start New Journey</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStage = 0;
+        const totalStages = 7;
+        let completedStages = new Set();
+
+        // Initialize stage navigation
+        function initStageNavigation() {
+            const nav = document.getElementById('stageNavigation');
+            for (let i = 0; i <= totalStages; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'stage-btn';
+                btn.textContent = `Stage ${i}`;
+                btn.onclick = () => goToStage(i);
+                btn.id = `stage-btn-${i}`;
+                if (i === 0) btn.classList.add('active');
+                nav.appendChild(btn);
+            }
+        }
+
+        function updateProgress() {
+            const progress = (completedStages.size / totalStages) * 100;
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            progressFill.style.width = progress + '%';
+            progressText.textContent = Math.round(progress) + '%';
+        }
+
+        function goToStage(stageNum) {
+            // Hide all stages
+            document.querySelectorAll('.stage').forEach(stage => {
+                stage.classList.remove('active');
+            });
+
+            // Show selected stage
+            document.querySelector(`[data-stage="${stageNum}"]`).classList.add('active');
+
+            // Update navigation buttons
+            document.querySelectorAll('.stage-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(`stage-btn-${stageNum}`).classList.add('active');
+
+            currentStage = stageNum;
+        }
+
+        function nextStage() {
+            if (currentStage < totalStages) {
+                goToStage(currentStage + 1);
+            }
+        }
+
+        function previousStage() {
+            if (currentStage > 0) {
+                goToStage(currentStage - 1);
+            }
+        }
+
+        function tryQuest(stageNum) {
+            alert(`🎮 Starting Quest for Stage ${stageNum}!\n\nThis is where you would implement the interactive quest/challenge for this stage.\n\nYou can:\n- Link to an external quiz\n- Embed coding challenges\n- Add interactive exercises\n- Include mini-games`);
+        }
+
+        function completeStage(stageNum) {
+            completedStages.add(stageNum);
+            document.getElementById(`stage-btn-${stageNum}`).classList.add('completed');
+            updateProgress();
+            
+            alert(`✅ Stage ${stageNum} completed!\n\nGreat job! You're one step closer to becoming a Master Adventurer.`);
+            
+            if (currentStage < totalStages) {
+                setTimeout(() => nextStage(), 500);
+            }
+        }
+
+        function restartJourney() {
+            completedStages.clear();
+            document.querySelectorAll('.stage-btn').forEach(btn => {
+                btn.classList.remove('completed');
+            });
+            updateProgress();
+            goToStage(0);
+        }
+
+        // Initialize on load
+        window.onload = () => {
+            initStageNavigation();
+            updateProgress();
+        };
+    </script>
+</body>
+</html>
